@@ -98,10 +98,11 @@ export async function createProjectShellServer(options: {
   const fileExecutor: FileExecutor = options.executeFile ?? ((execution) => executeFile(execution,
     (environment, signal, operation) => withFileRoute(environment, signal, operation, executionContext, catalog, config)));
   const files = new FileTransfers(fileExecutor, catalog.map(({ environment }) => environment));
-  const server = new ProjectShellServer(files, `MCP host targetId: ${hostTargetId ?? "unavailable"}; OS: ${process.platform}; host paths: ${process.platform === "win32" ? "Windows absolute" : "POSIX absolute"}. Command targets and fixed shell pairs: ${shellEnvironmentDescription(catalog)}. File transfers require distinct endpoints with exactly one host; paths are literal absolute paths on their respective endpoints. Wait budget 0–120 seconds, default 5; terminal receipt confirms publication.`);
+  const server = new ProjectShellServer(files, `MCP host targetId: ${hostTargetId}; OS: ${process.platform}; host paths: ${process.platform === "win32" ? "Windows absolute" : "POSIX absolute"}. Command targets and fixed shell pairs: ${shellEnvironmentDescription(catalog)}. File transfers require distinct endpoints with exactly one host; paths are literal absolute paths on their respective endpoints. Wait budget 0–120 seconds, default 5; terminal receipt confirms publication.`);
+  const targets = { catalog, hostTargetId };
   server.registerTool("shell", {
-    description: shellToolDescription(catalog),
-    inputSchema: shellToolSchema(catalog),
+    description: shellToolDescription(targets),
+    inputSchema: shellToolSchema(targets),
   }, async ({ targetId, shell, command }, context) => {
     const deadline = new AbortController();
     const timer = setTimeout(() => deadline.abort(), timeoutMs);

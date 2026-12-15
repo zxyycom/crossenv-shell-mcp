@@ -19,7 +19,7 @@ test('ZIP is self-contained, checksummed and supports CLI and same-process entry
     const extract = spawnSync('tar.exe', ['-xf', zip, '-C', temp], { encoding: 'utf8' });
     assert.equal(extract.status, 0, extract.stderr);
     const manifest = JSON.parse(await readFile(join(temp, 'manifest.json'), 'utf8'));
-    assert.equal(manifest.version, '0.1.0');
+    assert.equal(manifest.version, JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version);
     for (const [path, digest] of Object.entries(manifest.files)) assert.equal(sha256(await readFile(join(temp, path))), digest, path);
     assert.equal(typeof createRequire(import.meta.url)(join(temp, 'dist/index.cjs')).startStdio, 'function');
     const invalid = spawnSync(process.execPath, [join(temp, 'dist/cli.cjs')], { encoding: 'utf8' });
